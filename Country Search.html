@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Country Search</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+  <h1 class="text-2xl font-bold text-center mb-6">Country Search</h1>
+
+  <!-- Search UI -->
+  <div class="max-w-md mx-auto flex gap-2 mb-6">
+    <input 
+      id="countryInput"
+      type="text"
+      placeholder="Enter country name..."
+      class="flex-1 p-2 rounded-lg border outline-none"
+    >
+    <button 
+      id="searchBtn"
+      class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+    >
+      Search
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div id="app" class="max-w-md mx-auto"></div>
+
+<script>
+  const input = document.getElementById("countryInput");
+  const button = document.getElementById("searchBtn");
+  const app = document.getElementById("app");
+
+  async function searchCountry() {
+    const countryName = input.value.trim();
+
+    if (!countryName) {
+      app.innerHTML = `
+        <div class="bg-red-100 text-red-700 p-4 rounded-lg">
+          Please enter a country name
+        </div>
+      `;
+      return;
+    }
+
+    try {
+      app.innerHTML = "<p class='text-center'>Loading...</p>";
+
+      const response = await fetch(`https://restcountries.com/v3.1/name/${countryName}`);
+
+      if (!response.ok) {
+        throw new Error("Country not found");
+      }
+
+      const data = await response.json();
+      const country = data[0];
+
+      app.innerHTML = `
+        <div class="bg-white p-4 rounded-xl shadow">
+          <h2 class="text-xl font-bold mb-2">${country.name.common}</h2>
+          <p><span class="font-semibold">Capital:</span> ${country.capital?.[0] || "N/A"}</p>
+          <p><span class="font-semibold">Population:</span> ${country.population.toLocaleString()}</p>
+        </div>
+      `;
+
+    } catch (error) {
+      app.innerHTML = `
+        <div class="bg-red-100 text-red-700 p-4 rounded-lg">
+          ${error.message}
+        </div>
+      `;
+      console.error(error);
+    }
+  }
+
+  // Button click
+  button.addEventListener("click", searchCountry);
+
+  // Optional: press Enter to search
+  input.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      searchCountry();
+    }
+  });
+</script>
+
+</body>
+</html>
